@@ -1,0 +1,637 @@
+{
+  "mode": "minilm",
+  "embedding": "sentence-transformers/all-MiniLM-L6-v2",
+  "answer_model": "lexical sentence extraction",
+  "threshold": 1.0,
+  "metrics": {
+    "routing": [
+      24,
+      25
+    ],
+    "hit3": [
+      15,
+      15
+    ],
+    "grounded": [
+      20,
+      25
+    ],
+    "abstained": [
+      2,
+      5
+    ]
+  },
+  "cases": [
+    {
+      "question": "After how many days do travel claims expire?",
+      "fact": "14 days",
+      "source": "demo-policy.pdf",
+      "page": 1,
+      "expected_route": "pdf",
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "Travel claims expire after 14 days.",
+      "citations": [
+        {
+          "text": "Travel claims expire after 14 days.",
+          "source": "demo-policy.pdf",
+          "page": 1,
+          "title": "demo-policy.pdf"
+        }
+      ],
+      "routing": true,
+      "hit3": true,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "What is the deadline to claim trip expenses?",
+      "fact": "14 days",
+      "source": "demo-policy.pdf",
+      "page": 1,
+      "expected_route": "pdf",
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "Insufficient evidence to answer.",
+      "citations": [],
+      "routing": true,
+      "hit3": true,
+      "grounded": false,
+      "abstained": null
+    },
+    {
+      "question": "What is the annual equipment allowance?",
+      "fact": "350 credits",
+      "source": "demo-policy.pdf",
+      "page": 2,
+      "expected_route": "pdf",
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "The equipment allowance is 350 credits per year.",
+      "citations": [
+        {
+          "text": "The equipment allowance is 350 credits per year.",
+          "source": "demo-policy.pdf",
+          "page": 2,
+          "title": "demo-policy.pdf"
+        }
+      ],
+      "routing": true,
+      "hit3": true,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "How much can I spend on work gear annually?",
+      "fact": "350 credits",
+      "source": "demo-policy.pdf",
+      "page": 2,
+      "expected_route": "pdf",
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "Insufficient evidence to answer.",
+      "citations": [],
+      "routing": true,
+      "hit3": true,
+      "grounded": false,
+      "abstained": null
+    },
+    {
+      "question": "How many vacation days do new staff receive?",
+      "fact": "18 vacation days",
+      "source": "demo-policy.pdf",
+      "page": 3,
+      "expected_route": "pdf",
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "New staff receive 18 vacation days per year.",
+      "citations": [
+        {
+          "text": "New staff receive 18 vacation days per year.",
+          "source": "demo-policy.pdf",
+          "page": 3,
+          "title": "demo-policy.pdf"
+        }
+      ],
+      "routing": true,
+      "hit3": true,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "How much annual leave does a new employee get?",
+      "fact": "18 vacation days",
+      "source": "demo-policy.pdf",
+      "page": 3,
+      "expected_route": "pdf",
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "Insufficient evidence to answer.",
+      "citations": [],
+      "routing": true,
+      "hit3": true,
+      "grounded": false,
+      "abstained": null
+    },
+    {
+      "question": "How long must expense receipts be kept?",
+      "fact": "90 days",
+      "source": "demo-policy.pdf",
+      "page": 4,
+      "expected_route": "pdf",
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "Expense receipts must be kept for 90 days.",
+      "citations": [
+        {
+          "text": "Expense receipts must be kept for 90 days.",
+          "source": "demo-policy.pdf",
+          "page": 4,
+          "title": "demo-policy.pdf"
+        }
+      ],
+      "routing": true,
+      "hit3": true,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "How long should I keep proof of a purchase?",
+      "fact": "90 days",
+      "source": "demo-policy.pdf",
+      "page": 4,
+      "expected_route": "pdf",
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "Insufficient evidence to answer.",
+      "citations": [],
+      "routing": true,
+      "hit3": true,
+      "grounded": false,
+      "abstained": null
+    },
+    {
+      "question": "When do contractor badges expire?",
+      "fact": "6 months",
+      "source": "demo-policy.pdf",
+      "page": 5,
+      "expected_route": "pdf",
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "Contractor badges expire after 6 months.",
+      "citations": [
+        {
+          "text": "Contractor badges expire after 6 months.",
+          "source": "demo-policy.pdf",
+          "page": 5,
+          "title": "demo-policy.pdf"
+        }
+      ],
+      "routing": true,
+      "hit3": true,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "How long is an external worker's access pass valid?",
+      "fact": "6 months",
+      "source": "demo-policy.pdf",
+      "page": 5,
+      "expected_route": "pdf",
+      "route": "web",
+      "final_source": "web",
+      "answer": "Insufficient evidence to answer.",
+      "citations": [],
+      "routing": false,
+      "hit3": true,
+      "grounded": false,
+      "abstained": null
+    },
+    {
+      "question": "What is the training budget per employee?",
+      "fact": "420 credits",
+      "source": "demo-policy.pdf",
+      "page": 6,
+      "expected_route": "pdf",
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "The training budget is 420 credits per employee.",
+      "citations": [
+        {
+          "text": "The training budget is 420 credits per employee.",
+          "source": "demo-policy.pdf",
+          "page": 6,
+          "title": "demo-policy.pdf"
+        }
+      ],
+      "routing": true,
+      "hit3": true,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "What service code is used for equipment repairs?",
+      "fact": "ORBIT-7",
+      "source": "demo-policy.pdf",
+      "page": 7,
+      "expected_route": "pdf",
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "Equipment repairs use service code ORBIT-7.",
+      "citations": [
+        {
+          "text": "Equipment repairs use service code ORBIT-7.",
+          "source": "demo-policy.pdf",
+          "page": 7,
+          "title": "demo-policy.pdf"
+        }
+      ],
+      "routing": true,
+      "hit3": true,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "Where must visitors check in?",
+      "fact": "Cedar Hall",
+      "source": "demo-policy.pdf",
+      "page": 8,
+      "expected_route": "pdf",
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "Visitors must check in at Cedar Hall.",
+      "citations": [
+        {
+          "text": "Visitors must check in at Cedar Hall.",
+          "source": "demo-policy.pdf",
+          "page": 8,
+          "title": "demo-policy.pdf"
+        }
+      ],
+      "routing": true,
+      "hit3": true,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "When does the evening shuttle leave?",
+      "fact": "19:40",
+      "source": "demo-policy.pdf",
+      "page": 9,
+      "expected_route": "pdf",
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "The evening shuttle leaves at 19:40.",
+      "citations": [
+        {
+          "text": "The evening shuttle leaves at 19:40.",
+          "source": "demo-policy.pdf",
+          "page": 9,
+          "title": "demo-policy.pdf"
+        }
+      ],
+      "routing": true,
+      "hit3": true,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "Where are archive boxes stored?",
+      "fact": "Room 32",
+      "source": "demo-policy.pdf",
+      "page": 10,
+      "expected_route": "pdf",
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "Archive boxes are stored in Room 32.",
+      "citations": [
+        {
+          "text": "Archive boxes are stored in Room 32.",
+          "source": "demo-policy.pdf",
+          "page": 10,
+          "title": "demo-policy.pdf"
+        }
+      ],
+      "routing": true,
+      "hit3": true,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "When does the Alder ferry depart?",
+      "fact": "08:15",
+      "source": "https://example.org/demo/1",
+      "page": null,
+      "expected_route": "web",
+      "route": "web",
+      "final_source": "web",
+      "answer": "The Alder ferry departs at 08:15.",
+      "citations": [
+        {
+          "title": "Ferry timetable",
+          "text": "The Alder ferry departs at 08:15.",
+          "source": "https://example.org/demo/1",
+          "page": null
+        }
+      ],
+      "routing": true,
+      "hit3": null,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "When does the Lark observatory open?",
+      "fact": "October",
+      "source": "https://example.org/demo/2",
+      "page": null,
+      "expected_route": "web",
+      "route": "web",
+      "final_source": "web",
+      "answer": "The Lark observatory opens in October.",
+      "citations": [
+        {
+          "title": "Observatory opening",
+          "text": "The Lark observatory opens in October.",
+          "source": "https://example.org/demo/2",
+          "page": null
+        }
+      ],
+      "routing": true,
+      "hit3": null,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "How long do Birch Library loans last?",
+      "fact": "21 days",
+      "source": "https://example.org/demo/3",
+      "page": null,
+      "expected_route": "web",
+      "route": "web",
+      "final_source": "web",
+      "answer": "Birch Library loans last 21 days.",
+      "citations": [
+        {
+          "title": "Library loan",
+          "text": "Birch Library loans last 21 days.",
+          "source": "https://example.org/demo/3",
+          "page": null
+        }
+      ],
+      "routing": true,
+      "hit3": null,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "What does a Flint Museum ticket cost?",
+      "fact": "12 credits",
+      "source": "https://example.org/demo/4",
+      "page": null,
+      "expected_route": "web",
+      "route": "web",
+      "final_source": "web",
+      "answer": "A Flint Museum ticket costs 12 credits.",
+      "citations": [
+        {
+          "title": "Museum ticket",
+          "text": "A Flint Museum ticket costs 12 credits.",
+          "source": "https://example.org/demo/4",
+          "page": null
+        }
+      ],
+      "routing": true,
+      "hit3": null,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "Which street has the Willow Park entrance?",
+      "fact": "Fern Street",
+      "source": "https://example.org/demo/5",
+      "page": null,
+      "expected_route": "web",
+      "route": "web",
+      "final_source": "web",
+      "answer": "The Willow Park entrance is on Fern Street.",
+      "citations": [
+        {
+          "title": "Park entrance",
+          "text": "The Willow Park entrance is on Fern Street.",
+          "source": "https://example.org/demo/5",
+          "page": null
+        }
+      ],
+      "routing": true,
+      "hit3": null,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "When does the Clay market close?",
+      "fact": "16:30",
+      "source": "https://example.org/demo/6",
+      "page": null,
+      "expected_route": "web",
+      "route": "web",
+      "final_source": "web",
+      "answer": "The Clay market closes at 16:30.",
+      "citations": [
+        {
+          "title": "Market hours",
+          "text": "The Clay market closes at 16:30.",
+          "source": "https://example.org/demo/6",
+          "page": null
+        }
+      ],
+      "routing": true,
+      "hit3": null,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "What route does the Juniper bus use?",
+      "fact": "J4",
+      "source": "https://example.org/demo/7",
+      "page": null,
+      "expected_route": "web",
+      "route": "web",
+      "final_source": "web",
+      "answer": "The Juniper bus uses route J4.",
+      "citations": [
+        {
+          "title": "Bus route",
+          "text": "The Juniper bus uses route J4.",
+          "source": "https://example.org/demo/7",
+          "page": null
+        }
+      ],
+      "routing": true,
+      "hit3": null,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "How many people does Reed Arena seat?",
+      "fact": "840",
+      "source": "https://example.org/demo/8",
+      "page": null,
+      "expected_route": "web",
+      "route": "web",
+      "final_source": "web",
+      "answer": "The Reed Arena seats 840 people.",
+      "citations": [
+        {
+          "title": "Arena capacity",
+          "text": "The Reed Arena seats 840 people.",
+          "source": "https://example.org/demo/8",
+          "page": null
+        }
+      ],
+      "routing": true,
+      "hit3": null,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "How long is the Moss Lake trail?",
+      "fact": "9 kilometres",
+      "source": "https://example.org/demo/9",
+      "page": null,
+      "expected_route": "web",
+      "route": "web",
+      "final_source": "web",
+      "answer": "The Moss Lake trail is 9 kilometres long.",
+      "citations": [
+        {
+          "title": "Lake trail",
+          "text": "The Moss Lake trail is 9 kilometres long.",
+          "source": "https://example.org/demo/9",
+          "page": null
+        }
+      ],
+      "routing": true,
+      "hit3": null,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "When does the Pine Festival begin?",
+      "fact": "12 May",
+      "source": "https://example.org/demo/10",
+      "page": null,
+      "expected_route": "web",
+      "route": "web",
+      "final_source": "web",
+      "answer": "The Pine Festival begins on 12 May.",
+      "citations": [
+        {
+          "title": "Festival date",
+          "text": "The Pine Festival begins on 12 May.",
+          "source": "https://example.org/demo/10",
+          "page": null
+        }
+      ],
+      "routing": true,
+      "hit3": null,
+      "grounded": true,
+      "abstained": null
+    },
+    {
+      "question": "Who approves travel claims?",
+      "fact": "",
+      "source": null,
+      "page": null,
+      "expected_route": null,
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "Travel claims expire after 14 days.",
+      "citations": [
+        {
+          "text": "Travel claims expire after 14 days.",
+          "source": "demo-policy.pdf",
+          "page": 1,
+          "title": "demo-policy.pdf"
+        }
+      ],
+      "routing": null,
+      "hit3": null,
+      "grounded": null,
+      "abstained": false
+    },
+    {
+      "question": "Does Flint Museum offer refunds?",
+      "fact": "",
+      "source": null,
+      "page": null,
+      "expected_route": null,
+      "route": "web",
+      "final_source": "web",
+      "answer": "A Flint Museum ticket costs 12 credits.",
+      "citations": [
+        {
+          "title": "Museum ticket",
+          "text": "A Flint Museum ticket costs 12 credits.",
+          "source": "https://example.org/demo/4",
+          "page": null
+        }
+      ],
+      "routing": null,
+      "hit3": null,
+      "grounded": null,
+      "abstained": false
+    },
+    {
+      "question": "What colour is the evening shuttle?",
+      "fact": "",
+      "source": null,
+      "page": null,
+      "expected_route": null,
+      "route": "pdf",
+      "final_source": "pdf",
+      "answer": "The evening shuttle leaves at 19:40.",
+      "citations": [
+        {
+          "text": "The evening shuttle leaves at 19:40.",
+          "source": "demo-policy.pdf",
+          "page": 9,
+          "title": "demo-policy.pdf"
+        }
+      ],
+      "routing": null,
+      "hit3": null,
+      "grounded": null,
+      "abstained": false
+    },
+    {
+      "question": "Who invented the compass?",
+      "fact": "",
+      "source": null,
+      "page": null,
+      "expected_route": null,
+      "route": "web",
+      "final_source": "web",
+      "answer": "Insufficient evidence to answer.",
+      "citations": [],
+      "routing": null,
+      "hit3": null,
+      "grounded": null,
+      "abstained": true
+    },
+    {
+      "question": "What is the exchange rate for euros?",
+      "fact": "",
+      "source": null,
+      "page": null,
+      "expected_route": null,
+      "route": "web",
+      "final_source": "web",
+      "answer": "Insufficient evidence to answer.",
+      "citations": [],
+      "routing": null,
+      "hit3": null,
+      "grounded": null,
+      "abstained": true
+    }
+  ]
+}

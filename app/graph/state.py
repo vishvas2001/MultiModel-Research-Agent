@@ -1,9 +1,19 @@
-from typing import TypedDict, List, Optional
+from typing import TypedDict
 
-class AgentState(TypedDict):
+
+class Evidence(TypedDict):
+    text: str
+    source: str
+    page: int | None
+    title: str
+
+
+class AgentState(TypedDict, total=False):
     query: str
-    context: Optional[List[str]]
-    route: Optional[str]
-    retry: Optional[bool]
-    answer: Optional[str]
-    
+    context: list[Evidence]
+    route: str
+    source: str
+    retry: bool
+    answer: str
+    citations: list[Evidence]
+    retrieved: list[Evidence]

@@ -1,11 +1,11 @@
 from langgraph.graph import StateGraph
-from app.graph.state import AgentState
 
-from app.nodes.router import router_node
-from app.nodes.pdf_node import pdf_node
-from app.nodes.web_node import web_node
+from app.graph.state import AgentState
 from app.nodes.critic import critic_node
+from app.nodes.pdf_node import pdf_node
 from app.nodes.responder import responder_node
+from app.nodes.router import router_node
+from app.nodes.web_node import web_node
 
 
 def build_graph():
@@ -23,12 +23,7 @@ def build_graph():
 
     # Router → PDF or Web
     builder.add_conditional_edges(
-        "router",
-        lambda x: x["route"],
-        {
-            "pdf": "pdf",
-            "web": "web"
-        }
+        "router", lambda x: x["route"], {"pdf": "pdf", "web": "web"}
     )
 
     # PDF → Critic
@@ -36,8 +31,7 @@ def build_graph():
 
     # Critic → Web OR Responder
     builder.add_conditional_edges(
-        "critic",
-        lambda x: "web" if x["retry"] else "responder"
+        "critic", lambda x: "web" if x["retry"] else "responder"
     )
 
     # Web → Responder

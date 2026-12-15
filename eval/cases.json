@@ -1,0 +1,212 @@
+[
+  {
+    "question": "After how many days do travel claims expire?",
+    "fact": "14 days",
+    "source": "demo-policy.pdf",
+    "page": 1,
+    "expected_route": "pdf"
+  },
+  {
+    "question": "What is the deadline to claim trip expenses?",
+    "fact": "14 days",
+    "source": "demo-policy.pdf",
+    "page": 1,
+    "expected_route": "pdf"
+  },
+  {
+    "question": "What is the annual equipment allowance?",
+    "fact": "350 credits",
+    "source": "demo-policy.pdf",
+    "page": 2,
+    "expected_route": "pdf"
+  },
+  {
+    "question": "How much can I spend on work gear annually?",
+    "fact": "350 credits",
+    "source": "demo-policy.pdf",
+    "page": 2,
+    "expected_route": "pdf"
+  },
+  {
+    "question": "How many vacation days do new staff receive?",
+    "fact": "18 vacation days",
+    "source": "demo-policy.pdf",
+    "page": 3,
+    "expected_route": "pdf"
+  },
+  {
+    "question": "How much annual leave does a new employee get?",
+    "fact": "18 vacation days",
+    "source": "demo-policy.pdf",
+    "page": 3,
+    "expected_route": "pdf"
+  },
+  {
+    "question": "How long must expense receipts be kept?",
+    "fact": "90 days",
+    "source": "demo-policy.pdf",
+    "page": 4,
+    "expected_route": "pdf"
+  },
+  {
+    "question": "How long should I keep proof of a purchase?",
+    "fact": "90 days",
+    "source": "demo-policy.pdf",
+    "page": 4,
+    "expected_route": "pdf"
+  },
+  {
+    "question": "When do contractor badges expire?",
+    "fact": "6 months",
+    "source": "demo-policy.pdf",
+    "page": 5,
+    "expected_route": "pdf"
+  },
+  {
+    "question": "How long is an external worker's access pass valid?",
+    "fact": "6 months",
+    "source": "demo-policy.pdf",
+    "page": 5,
+    "expected_route": "pdf"
+  },
+  {
+    "question": "What is the training budget per employee?",
+    "fact": "420 credits",
+    "source": "demo-policy.pdf",
+    "page": 6,
+    "expected_route": "pdf"
+  },
+  {
+    "question": "What service code is used for equipment repairs?",
+    "fact": "ORBIT-7",
+    "source": "demo-policy.pdf",
+    "page": 7,
+    "expected_route": "pdf"
+  },
+  {
+    "question": "Where must visitors check in?",
+    "fact": "Cedar Hall",
+    "source": "demo-policy.pdf",
+    "page": 8,
+    "expected_route": "pdf"
+  },
+  {
+    "question": "When does the evening shuttle leave?",
+    "fact": "19:40",
+    "source": "demo-policy.pdf",
+    "page": 9,
+    "expected_route": "pdf"
+  },
+  {
+    "question": "Where are archive boxes stored?",
+    "fact": "Room 32",
+    "source": "demo-policy.pdf",
+    "page": 10,
+    "expected_route": "pdf"
+  },
+  {
+    "question": "When does the Alder ferry depart?",
+    "fact": "08:15",
+    "source": "https://example.org/demo/1",
+    "page": null,
+    "expected_route": "web"
+  },
+  {
+    "question": "When does the Lark observatory open?",
+    "fact": "October",
+    "source": "https://example.org/demo/2",
+    "page": null,
+    "expected_route": "web"
+  },
+  {
+    "question": "How long do Birch Library loans last?",
+    "fact": "21 days",
+    "source": "https://example.org/demo/3",
+    "page": null,
+    "expected_route": "web"
+  },
+  {
+    "question": "What does a Flint Museum ticket cost?",
+    "fact": "12 credits",
+    "source": "https://example.org/demo/4",
+    "page": null,
+    "expected_route": "web"
+  },
+  {
+    "question": "Which street has the Willow Park entrance?",
+    "fact": "Fern Street",
+    "source": "https://example.org/demo/5",
+    "page": null,
+    "expected_route": "web"
+  },
+  {
+    "question": "When does the Clay market close?",
+    "fact": "16:30",
+    "source": "https://example.org/demo/6",
+    "page": null,
+    "expected_route": "web"
+  },
+  {
+    "question": "What route does the Juniper bus use?",
+    "fact": "J4",
+    "source": "https://example.org/demo/7",
+    "page": null,
+    "expected_route": "web"
+  },
+  {
+    "question": "How many people does Reed Arena seat?",
+    "fact": "840",
+    "source": "https://example.org/demo/8",
+    "page": null,
+    "expected_route": "web"
+  },
+  {
+    "question": "How long is the Moss Lake trail?",
+    "fact": "9 kilometres",
+    "source": "https://example.org/demo/9",
+    "page": null,
+    "expected_route": "web"
+  },
+  {
+    "question": "When does the Pine Festival begin?",
+    "fact": "12 May",
+    "source": "https://example.org/demo/10",
+    "page": null,
+    "expected_route": "web"
+  },
+  {
+    "question": "Who approves travel claims?",
+    "fact": "",
+    "source": null,
+    "page": null,
+    "expected_route": null
+  },
+  {
+    "question": "Does Flint Museum offer refunds?",
+    "fact": "",
+    "source": null,
+    "page": null,
+    "expected_route": null
+  },
+  {
+    "question": "What colour is the evening shuttle?",
+    "fact": "",
+    "source": null,
+    "page": null,
+    "expected_route": null
+  },
+  {
+    "question": "Who invented the compass?",
+    "fact": "",
+    "source": null,
+    "page": null,
+    "expected_route": null
+  },
+  {
+    "question": "What is the exchange rate for euros?",
+    "fact": "",
+    "source": null,
+    "page": null,
+    "expected_route": null
+  }
+]

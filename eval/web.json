@@ -1,0 +1,62 @@
+[
+  {
+    "title": "Ferry timetable",
+    "text": "The Alder ferry departs at 08:15.",
+    "source": "https://example.org/demo/1",
+    "page": null
+  },
+  {
+    "title": "Observatory opening",
+    "text": "The Lark observatory opens in October.",
+    "source": "https://example.org/demo/2",
+    "page": null
+  },
+  {
+    "title": "Library loan",
+    "text": "Birch Library loans last 21 days.",
+    "source": "https://example.org/demo/3",
+    "page": null
+  },
+  {
+    "title": "Museum ticket",
+    "text": "A Flint Museum ticket costs 12 credits.",
+    "source": "https://example.org/demo/4",
+    "page": null
+  },
+  {
+    "title": "Park entrance",
+    "text": "The Willow Park entrance is on Fern Street.",
+    "source": "https://example.org/demo/5",
+    "page": null
+  },
+  {
+    "title": "Market hours",
+    "text": "The Clay market closes at 16:30.",
+    "source": "https://example.org/demo/6",
+    "page": null
+  },
+  {
+    "title": "Bus route",
+    "text": "The Juniper bus uses route J4.",
+    "source": "https://example.org/demo/7",
+    "page": null
+  },
+  {
+    "title": "Arena capacity",
+    "text": "The Reed Arena seats 840 people.",
+    "source": "https://example.org/demo/8",
+    "page": null
+  },
+  {
+    "title": "Lake trail",
+    "text": "The Moss Lake trail is 9 kilometres long.",
+    "source": "https://example.org/demo/9",
+    "page": null
+  },
+  {
+    "title": "Festival date",
+    "text": "The Pine Festival begins on 12 May.",
+    "source": "https://example.org/demo/10",
+    "page": null
+  }
+]

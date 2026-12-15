@@ -38,12 +38,21 @@ venv.bak/
 
 # Environment variables
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
 
-# Data and Index Files (uncomment if needed)
-# data/faiss_index/
-# data/pdfs/
+# Private documents and generated indexes
+/data/
+.demo-data/
+*.pdf
+!/eval/demo-policy.pdf
+*.faiss
+*.pkl
+research-index.npz*
+research-report.json
+ollama-report.json
 
 # Jupyter Notebook
 .ipynb_checkpoints
@@ -63,3 +72,7 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local tooling
+.ruff_cache/
+*.tmp

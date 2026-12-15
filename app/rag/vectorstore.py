@@ -1,95 +1,132 @@
+import hashlib
+import json
 import os
-from langchain_community.vectorstores import FAISS
-from langchain_ollama import OllamaEmbeddings
-from app.rag.ingest import ingest_pdfs
+import tempfile
+from pathlib import Path
+from threading import RLock
 
-# Dynamically find the project root to guarantee path accuracy
-CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, "..", ".."))
+import faiss
+import numpy as np
+from filelock import FileLock
 
-# Use absolute paths
-INDEX_PATH = os.path.join(PROJECT_ROOT, "data", "faiss_index")
-INDEX_FILE = os.path.join(INDEX_PATH, "index.faiss")
-PDF_PATH = os.path.join(PROJECT_ROOT, "data", "pdfs")
+from app.rag.ingest import InvalidPDF, pdf_chunks
 
 
-def get_embedding_model():
-    """
-    Load embedding model
-    """
-    return OllamaEmbeddings(
-        model="qwen3-embedding:8b"
-    )
+class Index:
+    """One atomic snapshot contains the vectors and their matching page metadata."""
 
+    def __init__(self, root, embedder, model):
+        self.root = Path(root)
+        self.embedder = embedder
+        self.model = model
+        self.path = self.root / "research-index.npz"
+        self.guard = RLock()
+        self.stamp = None
+        self.docs = []
+        self.hashes = set()
+        self.search_index = None
+        self.vectors = None
 
-def create_vectorstore(chunks):
-    """
-    Create FAISS index from document chunks
-    """
-    print("[VectorStore] Creating embeddings...")
+    def _load(self):
+        stat = self.path.stat()
+        stamp = (stat.st_ino, stat.st_mtime_ns, stat.st_size)
+        if self.stamp == stamp:
+            return
+        with np.load(self.path, allow_pickle=False) as archive:
+            if str(archive["model"]) != self.model:
+                raise RuntimeError(
+                    "Embedding model changed. Use a separate RESEARCH_DATA directory."
+                )
+            docs = json.loads(str(archive["docs"]))
+            hashes = set(json.loads(str(archive["hashes"])))
+            vectors = archive["vectors"]
+        index = faiss.IndexFlatL2(vectors.shape[1])
+        index.add(vectors)
+        self.docs, self.hashes, self.vectors, self.search_index = (
+            docs,
+            hashes,
+            vectors,
+            index,
+        )
+        self.stamp = stamp
 
-    embedding_model = get_embedding_model()
+    def _save(self, docs, hashes, vectors):
+        with tempfile.NamedTemporaryFile(dir=self.root, delete=False) as tmp:
+            name = tmp.name
+        try:
+            with open(name, "wb") as output:
+                np.savez(
+                    output,
+                    model=self.model,
+                    docs=json.dumps(docs),
+                    hashes=json.dumps(sorted(hashes)),
+                    vectors=vectors,
+                )
+            os.replace(name, self.path)
+        finally:
+            Path(name).unlink(missing_ok=True)
+        self.stamp = None
+        self._load()
 
-    vectorstore = FAISS.from_documents(
-        chunks,
-        embedding_model
-    )
+    def _append(self, documents):
+        docs = []
+        hashes = self.hashes.copy()
+        for name, data in documents:
+            digest = hashlib.sha256(data).hexdigest()
+            if digest in hashes:
+                continue
+            if any(doc["source"] == name for doc in self.docs + docs):
+                raise InvalidPDF("A different PDF already uses this filename.")
+            docs.extend(pdf_chunks(data, name))
+            hashes.add(digest)
+        if not docs:
+            return 0
+        vectors = np.asarray(
+            self.embedder.embed_documents([d["text"] for d in docs]), dtype="float32"
+        )
+        self._normalize(vectors, len(docs))
+        if self.vectors is not None:
+            vectors = np.concatenate([self.vectors, vectors])
+        self._save(self.docs + docs, hashes, vectors)
+        return len(docs)
 
-    print("[VectorStore] FAISS index created")
+    def _normalize(self, vectors, count):
+        if (
+            vectors.ndim != 2
+            or len(vectors) != count
+            or not vectors.shape[1]
+            or (self.vectors is not None and vectors.shape[1] != self.vectors.shape[1])
+            or not np.isfinite(vectors).all()
+        ):
+            raise RuntimeError("Invalid embedding response.")
+        faiss.normalize_L2(vectors)
 
-    return vectorstore
+    def _refresh(self):
+        if self.path.exists():
+            self._load()
+        else:
+            self.stamp = self.search_index = self.vectors = None
+            self.docs = []
+            self.hashes = set()
+            # Rebuild legacy installations from source PDFs without loading a pickle.
+            pdfs = sorted((self.root / "pdfs").glob("*.pdf"))
+            self._append((p.name, p.read_bytes()) for p in pdfs)
 
+    def upload(self, name, data):
+        self.root.mkdir(parents=True, exist_ok=True)
+        with self.guard, FileLock(str(self.path) + ".lock"):
+            self._refresh()
+            return self._append([(name, data)])
 
-def save_vectorstore(vectorstore, path=INDEX_PATH):
-    """
-    Save FAISS index locally
-    """
-    vectorstore.save_local(path)
-    print(f"[VectorStore] Saved at {path}")
-
-
-def load_vectorstore():
-    embedding_model = get_embedding_model()
-
-    # Fix: Check for the actual file, not just the directory
-    if not os.path.exists(INDEX_FILE):
-        print("[VectorStore] Index file not found → rebuilding...")
-
-        # Fix: Use the absolute path for the PDFs as well
-        chunks = ingest_pdfs(PDF_PATH) 
-        vectorstore = FAISS.from_documents(chunks, embedding_model)
-        vectorstore.save_local(INDEX_PATH)
-
-        print("[VectorStore] Rebuilt and saved")
-
-        return vectorstore
-
-    # Otherwise load normally
-    print("[VectorStore] Loading from disk")
-
-    return FAISS.load_local(
-        INDEX_PATH,
-        embedding_model,
-        allow_dangerous_deserialization=True
-    )
-
-# --- NEW FUNCTION FOR FASTAPI UPLOADS ---
-def incremental_update_faiss(new_chunks):
-    """
-    Adds new documents to an existing FAISS index without full rebuild.
-    """
-    embedding_model = get_embedding_model()
-    
-    # Create a temporary index with just the new chunks
-    new_db = FAISS.from_documents(new_chunks, embedding_model)
-    
-    if os.path.exists(INDEX_FILE):
-        # Load existing and merge
-        existing_db = FAISS.load_local(INDEX_PATH, embedding_model, allow_dangerous_deserialization=True)
-        existing_db.merge_from(new_db)
-        existing_db.save_local(INDEX_PATH)
-        print("[RAG] Vectorstore updated incrementally with new documents.")
-    else:
-        # First time setup if the index somehow didn't exist
-        new_db.save_local(INDEX_PATH)
-        print("[RAG] New Vectorstore created from uploaded document.")
+    def search(self, query, k=3):
+        self.root.mkdir(parents=True, exist_ok=True)
+        with self.guard, FileLock(str(self.path) + ".lock"):
+            self._refresh()
+            if self.search_index is None:
+                return [], []
+            vector = np.asarray([self.embedder.embed_query(query)], dtype="float32")
+            self._normalize(vector, 1)
+            if not vector.any():
+                return [], []
+            scores, ids = self.search_index.search(vector, min(k, len(self.docs)))
+            return [self.docs[i] for i in ids[0]], scores[0].tolist()

@@ -1,106 +1,95 @@
-import streamlit as st
-import requests
 import json
+import os
 
-API_URL = "http://localhost:8000"
+import requests
+import streamlit as st
 
-st.set_page_config(page_title="Private-Pulse Agent", layout="wide", initial_sidebar_state="expanded")
+API = os.getenv("RESEARCH_API", "http://localhost:8000")
+st.set_page_config(page_title="Private-Pulse Research Agent")
+st.title("Private-Pulse Research Agent")
 
-# --- Session State Management ---
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-if "is_processing" not in st.session_state:
-    st.session_state.is_processing = False
-
-# --- Callback for the Cancel Button ---
-def cancel_generation():
-    """This runs instantly when the Stop button is clicked, interrupting the stream."""
-    st.session_state.is_processing = False
-    st.session_state.messages.append({"role": "assistant", "content": "🚫 *Generation cancelled by user.*"})
-
-# --- Sidebar ---
 with st.sidebar:
-    st.header("📄 Knowledge Base")
-    uploaded_file = st.file_uploader("Upload PDF", type=["pdf"], disabled=st.session_state.is_processing)
-    
-    if uploaded_file:
-        if st.button("Index Document", use_container_width=True, disabled=st.session_state.is_processing):
-            with st.spinner("Chunking & embedding..."):
-                files = {"file": (uploaded_file.name, uploaded_file.getvalue(), "application/pdf")}
-                res = requests.post(f"{API_URL}/api/upload", files=files)
-                if res.status_code == 200:
-                    st.success("Indexed successfully!")
-                else:
-                    st.error("Failed to index.")
+    file = st.file_uploader("Research PDF", type=["pdf"])
+    if file and st.button("Index PDF"):
+        try:
+            response = requests.post(
+                f"{API}/api/upload",
+                files={"file": (file.name, file.getvalue())},
+                timeout=300,
+            )
+            if response.ok:
+                st.success(response.json()["status"].replace("_", " ").capitalize())
+            else:
+                st.error(response.json().get("detail", "Upload failed."))
+        except (requests.RequestException, ValueError) as exc:
+            st.error(str(exc))
 
-st.title("🧠 Private-Pulse Research Agent")
 
-# --- Render Chat History ---
-for msg in st.session_state.messages:
+def display(answer, citations):
+    st.text(answer)
+    for doc in citations:
+        if doc["page"] is None:
+            if doc["source"].startswith(("https://", "http://")):
+                st.link_button(doc["title"], doc["source"])
+        else:
+            st.caption(f"{doc['source']}, page {doc['page']}")
+        st.text(doc["text"])
+
+
+messages = st.session_state.setdefault("messages", [])
+for msg in messages:
     with st.chat_message(msg["role"]):
-        st.markdown(msg["content"])
+        display(msg["content"], msg.get("citations", []))
 
-# --- Placeholder for the Cancel Button ---
-# We define it here so it appears above the active chat block
-cancel_container = st.empty()
-
-# --- User Input ---
-prompt = st.chat_input("Ask the research agent...", disabled=st.session_state.is_processing)
-
-if prompt:
-    # 1. Add user prompt to history
-    st.session_state.messages.append({"role": "user", "content": prompt})
+query = st.chat_input("Ask a research question")
+if query and query.strip():
+    messages.append({"role": "user", "content": query})
     with st.chat_message("user"):
-        st.markdown(prompt)
-
-    # 2. Lock the UI and show the Cancel Button
-    st.session_state.is_processing = True
-    with cancel_container:
-        st.button("🛑 Cancel Generation", on_click=cancel_generation, key="cancel_btn")
-
-    # 3. Generate Assistant Response
+        st.text(query)
     with st.chat_message("assistant"):
-        status = st.status("🕵️‍♂️ Agent is thinking...", expanded=True)
-        message_placeholder = st.empty()
-        full_response = ""
-        
+        # Clicking reruns the script and exits the streaming response context.
+        cancel = st.empty()
+        cancel.button(
+            "Cancel request",
+            on_click=lambda: messages.append(
+                {"role": "assistant", "content": "Request cancelled."}
+            ),
+        )
+        status = st.empty()
+        answer = None
         try:
             with requests.post(
-                f"{API_URL}/api/chat/stream", 
-                json={"query": prompt, "session_id": "session_1"}, 
+                f"{API}/api/chat/stream",
+                json={"query": query},
                 stream=True,
-                timeout=300 
+                timeout=300,
             ) as response:
-                
+                response.raise_for_status()
                 for line in response.iter_lines():
-                    if line:
-                        decoded_line = line.decode('utf-8')
-                        if decoded_line.startswith("data: "):
-                            data_str = decoded_line.replace("data: ", "")
-                            event = json.loads(data_str)
-                            
-                            if event["type"] == "token":
-                                full_response += event["content"]
-                                message_placeholder.markdown(full_response + "▌")
-                                
-                            elif event["type"] == "log":
-                                status.markdown(f"- {event['content']}")
-                                
-                            elif event["type"] == "error":
-                                status.error(f"Error: {event['content']}")
-            
-            status.update(label="Research Complete!", state="complete", expanded=False)
-            
-            # Save the final text output only if it wasn't cancelled
-            message_placeholder.markdown(full_response)
-            st.session_state.messages.append({"role": "assistant", "content": full_response})
-                            
-        except Exception as e:
-            # If the user clicks cancel, Streamlit interrupts the loop. 
-            # We don't want to show an ugly error, so we pass.
-            pass
-        
-    # 4. Clean up the UI, hide the cancel button, and unlock the text input
-    cancel_container.empty()
-    st.session_state.is_processing = False
-    st.rerun()
+                    if not line.startswith(b"data: "):
+                        continue
+                    item = json.loads(line[6:])
+                    if item["type"] == "error":
+                        raise ValueError(item["content"])
+                    if item["type"] == "log":
+                        status.caption(item["content"])
+                    if item["type"] == "token":
+                        answer = item
+                    if item["type"] == "done" and answer is not None:
+                        messages.append(
+                            {
+                                "role": "assistant",
+                                "content": answer["content"],
+                                "citations": answer["citations"],
+                            }
+                        )
+                        display(answer["content"], answer["citations"])
+                        break
+                else:
+                    raise ValueError("Connection closed before completion.")
+        except (requests.RequestException, ValueError) as exc:
+            messages.append({"role": "assistant", "content": f"Request failed: {exc}"})
+            st.error(str(exc))
+        finally:
+            status.empty()
+            cancel.empty()

@@ -1,11 +1,14 @@
-from ddgs import DDGS
-
-
 def search_web(query, max_results=5):
-    results = []
+    from ddgs import DDGS
 
-    with DDGS() as ddgs:
-        for r in ddgs.text(query, max_results=max_results):
-            results.append(r["body"])
-
-    return results
+    return [
+        {
+            "text": row["body"],
+            "source": row["href"],
+            "title": row.get("title") or row["href"],
+            "page": None,
+        }
+        for row in DDGS().text(query, max_results=max_results)
+        if (row.get("body") or "").strip()
+        and (row.get("href") or "").startswith(("https://", "http://"))
+    ]

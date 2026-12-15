@@ -1,31 +1,20 @@
-from app.rag.vectorstore import load_vectorstore
+import os
+from functools import lru_cache
+from pathlib import Path
 
-vectorstore = None
+from app.rag.vectorstore import Index
 
 
+@lru_cache
 def get_vectorstore():
-    global vectorstore
+    model = os.getenv("EMBED_MODEL", "qwen3-embedding:8b")
+    root = os.getenv("RESEARCH_DATA", Path(__file__).resolve().parents[2] / "data")
+    if model == "hashing-4096":
+        from app.rag.lexical import LexicalEncoder
 
-    if vectorstore is None:
-        print("[Retriever] Loading vectorstore...")
-        vectorstore = load_vectorstore()
+        encoder = LexicalEncoder()
+    else:
+        from langchain_ollama import OllamaEmbeddings
 
-    return vectorstore
-
-
-def retrieve(query: str, k: int = 3):
-    vs = get_vectorstore()
-
-    results = vs.similarity_search_with_score(query, k=k)
-
-    contexts = []
-    scores = []
-
-    for doc, score in results:
-        contexts.append(" ".join(doc.page_content.split()))
-        scores.append(float(score))
-
-    return {
-        "contexts": contexts,
-        "scores": scores
-    }
+        encoder = OllamaEmbeddings(model=model, client_kwargs={"timeout": 120})
+    return Index(root, encoder, model)

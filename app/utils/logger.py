@@ -19,9 +19,7 @@ def get_logger(name: str):
 
     logger.setLevel(logging.INFO)
 
-    formatter = logging.Formatter(
-        "[%(levelname)s] [%(name)s] %(message)s"
-    )
+    formatter = logging.Formatter("[%(levelname)s] [%(name)s] %(message)s")
 
     # Console handler
     console_handler = logging.StreamHandler(sys.stdout)
@@ -33,8 +31,6 @@ def get_logger(name: str):
 
     logger.addHandler(console_handler)
     logger.addHandler(memory_handler)
-    
-    
 
     return logger
 
